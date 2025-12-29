@@ -1,21 +1,12 @@
 import { useState } from "react";
 import SeatReservationPanel from "./SeatReservationPanel";
-
-interface Passenger {
-  id: string;
-  firstname: string;
-  lastname: string;
-  type: string;
-  seat: string;
-  luggage: boolean;
-  ensurance: boolean;
-}
+import { Passenger } from "../../types/types";
 
 interface PassengerSectionProps {
   index: number;
   passenger: Passenger;
-  editPassenger: (id: string, name: string, value: string | boolean) => void;
-  deletePassenger: (id: string) => void;
+  editPassenger: (id: number, name: string, value: string | boolean) => void;
+  deletePassenger: (id: number) => void;
   //  setIsPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
   routePrice: number;
 }

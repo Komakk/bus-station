@@ -3,6 +3,14 @@ import cors from "cors";
 import { popDestinations, destinations, trips } from "./constants.js";
 import { getDate, getTime } from "../utils/utils.js";
 import { customAlphabet } from "nanoid";
+import {
+  createTicket,
+  getFullTicketData,
+  getTrips,
+  getTripSeats,
+  payTicket,
+  updateSeats,
+} from "./queries.js";
 
 let tickets = [
   {
@@ -73,15 +81,15 @@ function updateDates(trips) {
   });
 }
 
-function createTicket() {
-  const newTicket = {
-    id: nanoid(),
-    paid: false,
-  };
-  tickets.push(newTicket);
+// function createTicket() {
+//   const newTicket = {
+//     id: nanoid(),
+//     paid: false,
+//   };
+//   tickets.push(newTicket);
 
-  return newTicket;
-}
+//   return newTicket;
+// }
 
 function editTicket({ ticket, trip, passengers, contacts, booking }) {
   const newTicket = tickets.find((item) => item.id === ticket.id);
@@ -102,33 +110,33 @@ function editTicket({ ticket, trip, passengers, contacts, booking }) {
   return newTicket;
 }
 
-function updateSeats({ tripId, seatNumber, reservationId, passengerId }) {
-  const trip = updatedTrips.find((item) => item.id === tripId);
+// function updateSeats({ tripId, seatNumber, reservationId, passengerId }) {
+//   const trip = updatedTrips.find((item) => item.id === tripId);
 
-  const seat = trip.seats.find((seat) => seat.number === seatNumber);
-  if (seat.state === "free") {
-    const prevSeat = trip.seats.find(
-      (seat) => seat.reservation.passengerId === passengerId
-    );
-    if (prevSeat) clearSeat(prevSeat);
-    setSeat(seat, reservationId, passengerId);
-    console.log("if free", trip.seats);
+//   const seat = trip.seats.find((seat) => seat.number === seatNumber);
+//   if (seat.state === "free") {
+//     const prevSeat = trip.seats.find(
+//       (seat) => seat.reservation.passengerId === passengerId
+//     );
+//     if (prevSeat) clearSeat(prevSeat);
+//     setSeat(seat, reservationId, passengerId);
+//     console.log("if free", trip.seats);
 
-    return trip.seats;
-  } else if (
-    seat.reservation.id === reservationId &&
-    passengerId === seat.reservation.passengerId
-  ) {
-    clearSeat(seat);
-    console.log("if occup and the same pass", trip.seats);
+//     return trip.seats;
+//   } else if (
+//     seat.reservation.id === reservationId &&
+//     passengerId === seat.reservation.passengerId
+//   ) {
+//     clearSeat(seat);
+//     console.log("if occup and the same pass", trip.seats);
 
-    return trip.seats;
-  } else {
-    console.log("if ocup but another pass");
+//     return trip.seats;
+//   } else {
+//     console.log("if ocup but another pass");
 
-    return "";
-  }
-}
+//     return "";
+//   }
+// }
 
 function findSeat(tripId, ticketId, passengerId) {
   const trip = updatedTrips.find((item) => item.id === tripId);
@@ -158,6 +166,18 @@ app.get("/getPopRoutes/:departure", (req, res) => {
   );
   res.json(popToDestinations.to);
 });
+
+app.get("/trips", getTrips);
+
+app.post("/tickets", createTicket);
+
+app.get("/seats/:tripid", getTripSeats);
+
+app.put("/seat", updateSeats);
+
+app.put("/tickets", payTicket);
+
+app.get("/tickets/:ticketId", getFullTicketData);
 
 app.get("/getPopRoutes/", (req, res) => {
   res.json(popFromDestinations);
@@ -192,18 +212,18 @@ app.get("/trips/:from/:to/:date", (req, res) => {
   }
 });
 
-app.get("/seats/:tripid", (req, res) => {
-  const tripId = req.params.tripid;
-  console.log("server got req");
+// app.get("/seats/:tripid", (req, res) => {
+//   const tripId = req.params.tripid;
+//   console.log("server got req");
 
-  const trip = updatedTrips.find((trip) => trip.id === tripId);
-  res.json(trip.seats);
-});
+//   const trip = updatedTrips.find((trip) => trip.id === tripId);
+//   res.json(trip.seats);
+// });
 
-app.put("/seat", (req, res) => {
-  const newSeats = updateSeats(req.body);
-  res.json(newSeats);
-});
+// app.put("/seat", (req, res) => {
+//   const newSeats = updateSeats(req.body);
+//   res.json(newSeats);
+// });
 
 //TODO: add ckecking request state
 app.post("/ticket", (req, res) => {
@@ -227,10 +247,10 @@ app.post("/ticket", (req, res) => {
   res.json(newTicket);
 });
 
-app.put("/ticket", (req, res) => {
-  const ticket = editTicket(req.body);
-  res.json(ticket);
-});
+// app.put("/ticket", (req, res) => {
+//   const ticket = editTicket(req.body);
+//   res.json(ticket);
+// });
 
 app.get("/tickets/by-email/:email", (req, res) => {
   const email = req.params.email;

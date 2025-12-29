@@ -8,8 +8,8 @@ interface TripCardProps {
 
 export default function TripCard({ trip }: TripCardProps) {
   const navigate = useNavigate();
-  const departureTime = new Date(trip.from.date);
-  const arrivalTime = new Date(trip.to.date);
+  const departureTime = new Date(trip.from_date);
+  const arrivalTime = new Date(trip.to_date);
 
   function handleContinueClick() {
     const requestOptions = {
@@ -17,7 +17,7 @@ export default function TripCard({ trip }: TripCardProps) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tripid: trip.id }),
     };
-    fetch("http://localhost:8000/ticket", requestOptions)
+    fetch("http://localhost:8000/tickets", requestOptions)
       .then((response) => response.json())
       .then((data) => {
         navigate("/checkout", { state: { ticket: data, trip: trip } });
@@ -31,14 +31,14 @@ export default function TripCard({ trip }: TripCardProps) {
             <span className=" text-2xl">{getTime(departureTime)}</span>
             <span className=" px-3 flex items-center flex-auto text-gray-500">
               <span className=" w-3 h-[1px] inline-block flex-auto bg-gray-500"></span>
-              {trip.duration} hrs
+              {trip.duration.hours} : {trip.duration.minutes} hrs
               <span className=" w-3 h-[1px] inline-block flex-auto bg-gray-500"></span>
             </span>
             <span className=" text-2xl">{getTime(arrivalTime)}</span>
           </div>
           <div className=" text-gray-700">
-            <span>{trip.from.city}</span>
-            <span className=" float-right">{trip.to.city}</span>
+            <span>{trip.from_city}</span>
+            <span className=" float-right">{trip.to_city}</span>
           </div>
         </div>
         <div className="px-3 mt-2 md:w-1/3 flex md:flex-col md:items-center text-gray-800">
@@ -47,7 +47,7 @@ export default function TripCard({ trip }: TripCardProps) {
               <span className=" text-2xl">{trip.price}</span> rub
             </p>
             <p className=" text-xs text-gray-700">
-              {trip.seats.filter((s) => s.state === "free").length} free seats
+              {trip.available_seats} free seats
             </p>
           </div>
           <div className="w-3/5 md:w-4/5 md:my-2">

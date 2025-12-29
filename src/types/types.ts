@@ -20,22 +20,28 @@ interface Ticket {
 interface Seat {
   number: string;
   state: "free" | "occupied";
-  reservation: { id: string; passengerId: string };
+  ticket_id: number;
+  passenger_id: number;
 }
 
 interface Trip {
-  id: string;
-  from: { city: string; date: string };
-  to: { city: string; date: string };
-  seats: Seat[];
-  duration: string;
+  id: number;
+  from_city: string;
+  from_date: string;
+  to_city: string;
+  to_date: string;
+  duration: {
+    hours: number;
+    minutes: number;
+  }
   price: number;
   provider: string;
   status: string;
+  available_seats: number;
 }
 
 interface Passenger {
-  id: string;
+  id: number;
   firstname: string;
   lastname: string;
   type: string;

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
 import { useLocation } from "react-router-dom";
-import { Passenger, Seat, Trip } from "../../types/types";
+import { Passenger, Seat } from "../../types/types";
 
 interface SeatReservationPanelProps {
   passenger: Passenger;
   setIsPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  editPassenger: (id: string, name: string, value: string | boolean) => void;
+  editPassenger: (id: number, name: string, value: string | boolean) => void;
 }
 
 interface BusSeatProps {
@@ -42,41 +42,42 @@ export default function SeatReservationPanel({
   editPassenger,
 }: SeatReservationPanelProps) {
   const location = useLocation();
-  const trip: Trip = location.state.trip;
-  const ticket: { id: string; paid: boolean } = location.state.ticket;
-  const [busSeats, setBusSeats] = useState(trip.seats);
+  const ticket: { id: number; paid: boolean; trip_id: number } =
+    location.state.ticket;
+  const [busSeats, setBusSeats] = useState<Seat[]>([]);
 
   useEffect(() => {
     loadSeats();
   }, []);
 
   function loadSeats() {
-    fetch(`http://localhost:8000/seats/${trip.id}`)
+    fetch(`http://localhost:8000/seats/${ticket.trip_id}`)
       .then((response) => response.json())
       .then((data) => setBusSeats(data));
   }
 
   function handleSeatClick(seatNumber: string) {
-    putSeat(trip.id, seatNumber, ticket.id, passenger.id);
+    putSeat(ticket.trip_id, seatNumber, ticket.id, passenger.id);
   }
 
   function putSeat(
-    tripId: string,
+    tripId: number,
     seatNumber: string,
-    reservationId: string,
-    passengerId: string
+    ticketId: number,
+    passengerId: number
   ) {
     const requestOptions = {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tripId, seatNumber, reservationId, passengerId }),
+      body: JSON.stringify({ tripId, seatNumber, ticketId, passengerId }),
     };
     fetch("http://localhost:8000/seat/", requestOptions)
       .then((response) => response.json())
       .then((data) => {
         if (data) {
           const passNewSeat = data.find(
-            (seat: Seat) => seat.reservation.passengerId === passengerId
+            (seat: Seat) =>
+              seat.passenger_id === passengerId && seat.ticket_id === ticketId
           );
 
           setBusSeats(data);

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import PassengerSection from "./PassengerSection";
-import { nanoid } from "nanoid";
 import { Passenger, Trip } from "../../types/types";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getDayAndMonth, getMinAndSec, getTime } from "../../../utils/utils";
@@ -11,7 +10,7 @@ import Footer from "../../components/Footer";
 export default function Checkout() {
   const [passengers, setPassengers] = useState<Passenger[]>([
     {
-      id: nanoid(),
+      id: 1,
       firstname: "",
       lastname: "",
       type: "Adult",
@@ -30,8 +29,8 @@ export default function Checkout() {
 
   const trip: Trip = location.state.trip;
   const ticket: { id: string; paid: boolean } = location.state.ticket;
-  const departureTime = new Date(trip.from.date);
-  const arrivalTime = new Date(trip.to.date);
+  const departureTime = new Date(trip.from_date);
+  const arrivalTime = new Date(trip.to_date);
 
   useEffect(() => {
     return () => {
@@ -45,7 +44,7 @@ export default function Checkout() {
     setPassengers([
       ...passengers,
       {
-        id: nanoid(),
+        id: passengers.length + 1,
         firstname: "",
         lastname: "",
         type: "Adult",
@@ -56,7 +55,7 @@ export default function Checkout() {
     ]);
   }
 
-  function editPassenger(id: string, name: string, value: string | boolean) {
+  function editPassenger(id: number, name: string, value: string | boolean) {
     const editedPassengers = passengers.map((passenger) => {
       if (id === passenger.id) {
         const editedPassenger = { ...passenger };
@@ -73,7 +72,7 @@ export default function Checkout() {
     setPassengers(editedPassengers);
   }
 
-  function deletePassenger(id: string) {
+  function deletePassenger(id: number) {
     const remainingPassengers = passengers.filter(
       (passenger) => passenger.id !== id
     );
@@ -85,8 +84,8 @@ export default function Checkout() {
       ticket: ticket,
       trip: {
         id: trip.id,
-        from: trip.from,
-        to: trip.to,
+        from: trip.from_city,
+        to: trip.to_city,
       },
       passengers: passengers,
       contacts: contacts,
@@ -97,9 +96,9 @@ export default function Checkout() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     };
-    fetch("http://localhost:8000/ticket", requestOptions)
+    fetch("http://localhost:8000/tickets", requestOptions)
       .then((response) => response.json())
-      .then((ticket) => {
+      .then(() => {
         navigate(`/tickets/${ticket.id}`, {
           replace: true,
         });
@@ -256,8 +255,8 @@ export default function Checkout() {
                         <div className=" border w-3 h-3 bg-slate-500 rounded-full"></div>
                       </div>
                       <div className=" pl-3 flex flex-col justify-between">
-                        <p>{trip.from.city}</p>
-                        <p>{trip.to.city}</p>
+                        <p>{trip.from_city}</p>
+                        <p>{trip.to_city}</p>
                       </div>
                     </div>
                     <div className="border-t"></div>

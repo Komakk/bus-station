@@ -20,10 +20,25 @@ export default function BusTripsPage() {
   //   document.documentElement.scrollTo({ top: 0, left: 0, behavior: "instant" });
   // });
 
+  // useEffect(() => {
+  //   let ignore = false;
+
+  //   fetch(`http://localhost:8000/trips/${from}/${to}/${date}`)
+  //     .then((response) => response.json())
+  //     .then((data) => {
+  //       if (!ignore) {
+  //         setTrips(data);
+  //       }
+  //     });
+
+  //   return () => {
+  //     ignore = true;
+  //   };
+  // }, [from, to, date]);
+
   useEffect(() => {
     let ignore = false;
-
-    fetch(`http://localhost:8000/trips/${from}/${to}/${date}`)
+    fetch(`http://localhost:8000/trips`)
       .then((response) => response.json())
       .then((data) => {
         if (!ignore) {
@@ -34,7 +49,7 @@ export default function BusTripsPage() {
     return () => {
       ignore = true;
     };
-  }, [from, to, date]);
+  }, []);
 
   return (
     <>

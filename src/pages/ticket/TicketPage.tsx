@@ -98,7 +98,7 @@ export default function TicketPage() {
             </thead>
             <tbody className=" bg-gray-50">
               {ticket?.passengers.map((passenger: Passenger) => (
-                <tr key={passenger.id} className=" h-7 px-2 even:bg-gray-200">
+                <tr key={passenger.seat} className=" h-7 px-2 even:bg-gray-200">
                   <td className="pl-2">{`${passenger.firstname} ${passenger.lastname}`}</td>
                   <td>{passenger.type}</td>
                   <td>{passenger.seat}</td>
